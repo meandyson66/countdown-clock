@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VW 驾驶舱 · Three.js</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0a0c10; color: #e8ecf1; font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+    #canvas-host { position: fixed; inset: 0; z-index: 0; }
+    #canvas-host canvas { display: block; width: 100%; height: 100%; }
+    #hud {
+      position: fixed; left: 12px; top: 12px; max-width: min(420px, 52vw);
+      background: rgba(12, 16, 24, 0.82); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; padding: 10px 14px; font-size: 13px; line-height: 1.5;
+      backdrop-filter: blur(10px); pointer-events: none; z-index: 2;
+    }
+    #hud strong { color: #3eb575; }
+    #hud .hint { color: #94a3b8; font-size: 12px; margin-top: 6px; }
+    #part-list {
+      position: fixed; right: 12px; top: 12px; width: min(280px, 34vw);
+      background: rgba(12, 16, 24, 0.88); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; display: none; flex-direction: column; z-index: 2;
+      max-height: min(320px, 42vh);
+    }
+    #part-list.open { display: flex; }
+    #part-list h2 { font-size: 13px; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); font-weight: 600; }
+    #part-scroll { flex: 1; overflow: auto; font-size: 11px; }
+    #controls-panel {
+      position: fixed; right: 12px; top: 12px; width: min(240px, 32vw);
+      background: rgba(12, 16, 24, 0.9); border: 1px solid rgba(62,181,117,0.35);
+      border-radius: 12px; padding: 12px 14px; z-index: 2; font-size: 13px; line-height: 1.55;
+    }
+    #controls-panel h2 { font-size: 14px; margin-bottom: 8px; color: #3eb575; }
+    #controls-panel ul { list-style: none; padding: 0; margin: 0 0 10px; color: #cbd5e1; }
+    #controls-panel li { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    #controls-panel li span { color: #94a3b8; font-size: 12px; }
+    .ctrl-btn {
+      width: 100%; padding: 8px 10px; margin-top: 6px; border: none; border-radius: 8px; cursor: pointer;
+      background: rgba(40, 50, 70, 0.95); color: #e2e8f0; font-size: 13px; text-align: left;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .ctrl-btn:active { transform: scale(0.98); }
+    .ctrl-btn.primary { background: linear-gradient(180deg, #3eb575, #2d8f57); color: #fff; font-weight: 600; text-align: center; }
+    #telltales {
+      position: fixed; left: 50%; top: 14px; transform: translateX(-50%);
+      display: flex; gap: 10px; padding: 8px 14px; border-radius: 999px;
+      background: rgba(8, 10, 14, 0.88); border: 1px solid rgba(255,255,255,0.15);
+      z-index: 3; font-size: 13px; font-weight: 700; pointer-events: none;
+    }
+    .tt { opacity: 0.18; color: #64748b; transition: opacity 0.08s, color 0.12s; min-width: 1.6em; text-align: center; }
+    .tt.on { opacity: 1; }
+    .tt.left.on, .tt.right.on { color: #4ade80; }
+    .tt.brake.on { color: #f87171; }
+    .tt.park.on { color: #fbbf24; }
+    .tt.low.on, .tt.high.on { color: #38bdf8; }
+    .tt.blink { animation: tt-blink 0.4s steps(1) infinite; }
+    @keyframes tt-blink { 50% { opacity: 0.15; } }
+    #part-scroll div { padding: 3px 10px; border-bottom: 1px solid rgba(255,255,255,0.04); cursor: pointer; }
+    #part-scroll div:hover { background: rgba(62,181,117,0.15); }
+    #part-scroll div.flash { background: rgba(250,204,21,0.25); }
+    #toolbar {
+      position: fixed; left: 12px; bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; z-index: 2;
+    }
+    #toolbar label, #toolbar button {
+      background: rgba(24, 30, 44, 0.92); border: 1px solid rgba(255,255,255,0.14);
+      color: #e2e8f0; border-radius: 8px; padding: 8px 12px; font-size: 12px; cursor: pointer;
+    }
+    #toolbar button:active { transform: scale(0.98); }
+    #loading {
+      position: fixed; inset: 0; display: grid; place-items: center; background: #0a0c10; z-index: 9;
+      font-size: 14px; color: #94a3b8; padding: 24px; text-align: center; line-height: 1.6;
+    }
+    #loading.err { color: #fca5a5; border: 1px solid #7f1d1d; margin: 12px; border-radius: 12px; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./public/vendor/three/three.module.js",
+      "three/addons/": "./public/vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="loading">正在加载 vw_cockpit.glb …</div>
+  <div id="canvas-host"></div>
+  <div id="hud">
+    <div>视角：<strong>驾驶员眼位（固定）</strong></div>
+    <div id="status">零件：—</div>
+    <div class="hint">仅显示前舱：方向盘·中控·灯光·前挡。拨杆下压/上拨=左右转向；点灯光旋钮切换灯光。拖拽转视角。</div>
+  </div>
+  <div id="telltales" aria-label="仪表指示灯">
+    <span id="tt-left" class="tt left" title="左转向">◀</span>
+    <span id="tt-right" class="tt right" title="右转向">▶</span>
+    <span id="tt-brake" class="tt brake" title="刹车">STOP</span>
+    <span id="tt-park" class="tt park" title="示廓">◇</span>
+    <span id="tt-low" class="tt low" title="近光">近光</span>
+    <span id="tt-high" class="tt high" title="远光">远光</span>
+  </div>
+  <aside id="controls-panel">
+    <h2>座舱操控（接近实车）</h2>
+    <ul>
+      <li><strong>转向灯拨杆</strong> <span>— 点击拨杆或侧栏：下压左转 / 上拨右转</span></li>
+      <li><strong>灯光控制</strong> <span>— 点击旋钮：关→示廓→近光→远光</span></li>
+      <li><strong>脚刹 / 手刹</strong> <span>— 踩踏板（或空格）/ 点 EPB 或侧栏</span></li>
+      <li><strong>示宽/近光/远光</strong> <span>— 顶栏指示灯同步</span></li>
+    </ul>
+    <button type="button" class="ctrl-btn" id="btn-turn-left">↓ 左转向灯（下压拨杆）</button>
+    <button type="button" class="ctrl-btn" id="btn-turn-right">↑ 右转向灯（上拨拨杆）</button>
+    <button type="button" class="ctrl-btn" id="btn-lights">灯光旋钮（循环）</button>
+    <button type="button" class="ctrl-btn" id="btn-handbrake">手刹（EPB）</button>
+    <button type="button" class="ctrl-btn primary" id="btn-stalk-off">拨杆回正（关转向灯）</button>
+  </aside>
+  <aside id="part-list">
+    <h2>调试：内部零件名（<span id="part-count">0</span>）</h2>
+    <div id="part-scroll"></div>
+  </aside>
+  <div id="toolbar">
+    <label>更换模型<input type="file" accept=".glb,.gltf" hidden id="file-glb" /></label>
+    <button type="button" id="btn-view">重置视角</button>
+    <button type="button" id="btn-reset">全部关闭</button>
+    <button type="button" id="btn-parts">显示英文零件表</button>
+  </div>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const MODEL_CANDIDATES = [
+      "./public/models/vw_cockpit_interactive.glb",
+      "public/models/vw_cockpit_interactive.glb",
+      "./public/models/vw_cockpit.glb",
+      "public/models/vw_cockpit.glb",
+    ];
+    const DEG = Math.PI / 180;
+    const STALK_DOWN_Z = -15 * DEG;
+    const STALK_UP_Z = 15 * DEG;
+    const FOOT_BRAKE_X = 18 * DEG;
+    const HAND_BRAKE_X = 22 * DEG;
+
+    const TURN_SIGNAL_RE = /CTRL_TurnSignal|CTRL_TurnStalk|left[_\s-]?stalk|stalk|turn[_\s-]?lever|indicator[_\s-]?stalk|Int_Controls/i;
+    const LIGHT_SWITCH_RE = /CTRL_LightSwitch|CTRL_LightKnob|Button_Nubs|light[_\s-]?switch|Int#Button/i;
+    const FOOT_BRAKE_RE = /CTRL_FootBrake|CTRL_BrakePedal|^Int#Pedal|foot[_\s-]?brake|brake[_\s-]?pedal/i;
+    const HAND_BRAKE_RE = /CTRL_HandBrake|hand[_\s-]?brake|parking[_\s-]?brake|epb/i;
+    const LIGHT_MODES = ["off", "park", "low", "high"];
+    const LIGHT_LABEL = { off: "灯光：关", park: "灯光：示廓灯", low: "灯光：近光灯", high: "灯光：远光灯" };
+
+    const host = document.getElementById("canvas-host");
+    const statusEl = document.getElementById("status");
+    const partListEl = document.getElementById("part-list");
+    const partScroll = document.getElementById("part-scroll");
+    const partCountEl = document.getElementById("part-count");
+    const loadingEl = document.getElementById("loading");
+    const interiorMeshes = [];
+
+    function showFatal(msg) {
+      loadingEl.classList.add("err");
+      loadingEl.style.display = "grid";
+      loadingEl.innerHTML = msg;
+    }
+
+    if (!window.WebGLRenderingContext) {
+      showFatal("当前浏览器不支持 WebGL，无法显示 3D。请换用 Chrome 或 Edge。");
+      throw new Error("No WebGL");
+    }
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x12161e);
+
+    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.001, 500);
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    } catch (err) {
+      showFatal(`WebGL 初始化失败：${err.message}`);
+      throw err;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 2.0;
+    host.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.screenSpacePanning = false;
+    let pointerDragged = false;
+    controls.addEventListener("start", () => { pointerDragged = false; });
+    controls.addEventListener("change", () => { pointerDragged = true; });
+
+    scene.add(new THREE.AmbientLight(0xffffff, 1.6));
+    scene.add(new THREE.HemisphereLight(0xe8f4ff, 0x5a5048, 1.0));
+    const key = new THREE.DirectionalLight(0xfff8ee, 1.5);
+    key.position.set(2, 4, 3);
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0xc8d8ff, 0.65);
+    fill.position.set(-3, 1, -2);
+    scene.add(fill);
+    const dashLight = new THREE.PointLight(0xaaccff, 0.9, 8);
+    scene.add(dashLight);
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const clickable = [];
+    const partNames = [];
+
+    let root = null;
+    let turnSignal = null;
+    let lightSwitch = null;
+    let footBrake = null;
+    let handBrake = null;
+    let stalkBaseRotZ = 0;
+    let footBrakeBaseRotX = 0;
+    let handBrakeBaseRotX = 0;
+    const dashLampMats = { left: [], right: [], brake: [] };
+    const extLampMats = { drl: [], low: [], high: [], stop: [] };
+    const emissiveBase = new Map();
+    let blinkTimer = null;
+    let blinkOn = false;
+
+    const vehicle = { stalk: "off", lights: "off", footBrake: false, handBrake: false };
+    const tt = {
+      left: document.getElementById("tt-left"),
+      right: document.getElementById("tt-right"),
+      brake: document.getElementById("tt-brake"),
+      park: document.getElementById("tt-park"),
+      low: document.getElementById("tt-low"),
+      high: document.getElementById("tt-high"),
+    };
+
+  let audioCtx = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    /** 继电器「咔嗒」 */
+    function playRelayClick() {
+      const ctx = ensureAudio();
+      const t0 = ctx.currentTime;
+      const burst = (start, freq, dur) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = freq;
+        filter.Q.value = 8;
+        osc.type = "square";
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.22, start + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + dur + 0.02);
+      };
+      burst(t0, 180, 0.028);
+      burst(t0 + 0.038, 120, 0.035);
+    }
+
+    function upgradeMaterial(mat) {
+      if (!mat) return mat;
+      if (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial) {
+        if (!mat.emissive) mat.emissive = new THREE.Color(0x000000);
+        mat.needsUpdate = true;
+        return mat;
+      }
+      const std = new THREE.MeshStandardMaterial();
+      std.copy(mat);
+      std.emissive = new THREE.Color(0x000000);
+      std.emissiveIntensity = 0;
+      std.needsUpdate = true;
+      return std;
+    }
+
+    function isolateInterior(model) {
+      const interior = model.getObjectByName("INTERIOR");
+      if (interior?.parent) {
+        for (const ch of interior.parent.children) {
+          if (ch !== interior) ch.visible = false;
+        }
+        return;
+      }
+      const kill = /^(EXTERIOR|WHEELS|BRAKES)$/i;
+      model.traverse((obj) => {
+        if (obj.name && kill.test(obj.name)) obj.visible = false;
+      });
+    }
+
+    /** 仅保留：方向盘、中控台、灯光控制、前挡风玻璃（座椅后方全部隐藏） */
+    function keepOnlyFrontCockpit(model) {
+      const interior = model.getObjectByName("INTERIOR");
+      if (interior) {
+        interior.children.forEach((ch) => {
+          if (/^INT_DOOR|^INT_TRUNK$/i.test(ch.name)) ch.visible = false;
+        });
+      }
+
+      const body = model.getObjectByName("INT_BODY");
+      if (!body) {
+        model.traverse((obj) => {
+          const n = obj.name || "";
+          if (/(Seats|Window_Rear|CUPHOLDER|INT_TRUNK|INT_DOOR|Carpet_Trunk|Wind_Deflector)/i.test(n)) {
+            obj.visible = false;
+          }
+        });
+        return;
+      }
+
+      const keepRoot =
+        /^(INT_STEERING_WHEEL|Int_Controls|Int#Button_Nubs|Int#IP_Screen|Int_Window_Windshield|Int#Material_Atlas|Int#Trim|Int#Stitching_Dashboard|Int#Reflector_White|Int#Leather_|Int#Stitching_1$|Int#IP_Screen_Welcome)/i;
+      const hideRoot =
+        /(Seats|CUPHOLDER|Window_Rear|Carpet|Pedal|Roofliner|Pillars|Seatbelt|Speaker|Wind_Deflector|Sun_Visor|Rubber_Nubs)/i;
+
+      body.children.forEach((ch) => {
+        const n = ch.name || "";
+        if (hideRoot.test(n)) ch.visible = false;
+        else if (keepRoot.test(n)) ch.visible = true;
+        else ch.visible = false;
+      });
+    }
+
+    function findByName(model, re) {
+      const hits = [];
+      model.traverse((obj) => {
+        if (obj.name && re.test(obj.name)) hits.push(obj);
+      });
+      hits.sort((a, b) => {
+        const rank = (o) => (/^CTRL_/i.test(o.name) ? 0 : o.isMesh ? 2 : 1);
+        return rank(a) - rank(b);
+      });
+      return hits[0] ?? null;
+    }
+
+    function rememberEmissive(mat) {
+      if (!mat || emissiveBase.has(mat)) return;
+      emissiveBase.set(mat, mat.emissiveIntensity ?? 0);
+    }
+
+    function setMatGlow(mat, color, intensity) {
+      if (!mat) return;
+      rememberEmissive(mat);
+      if (!mat.emissive) mat.emissive = new THREE.Color();
+      mat.emissive.copy(color);
+      mat.emissiveIntensity = intensity;
+    }
+
+    function harvestExteriorLamps(model) {
+      const patterns = [
+        { re: /Glow_DRL/i, bucket: "drl", color: 0xaaddff },
+        { re: /Glow_Main_Cold|Glow_Main/i, bucket: "low", color: 0xe8f4ff },
+        { re: /Glow_2|Glow_Plate/i, bucket: "high", color: 0xffffff },
+        { re: /Glow_Red/i, bucket: "stop", color: 0xff3333 },
+      ];
+      model.traverse((obj) => {
+        if (!obj.isMesh) return;
+        const n = obj.name || "";
+        const hit = patterns.find((p) => p.re.test(n));
+        if (!hit) return;
+        const src = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+        const mat = upgradeMaterial(src.clone());
+        mat.emissive = new THREE.Color(hit.color);
+        mat.emissiveIntensity = 0;
+        rememberEmissive(mat);
+        const proxy = obj.clone();
+        proxy.material = mat;
+        scene.attach(proxy);
+        extLampMats[hit.bucket].push(mat);
+      });
+    }
+
+    function collectDashLamps(model) {
+      const white = model.getObjectByName("Int#Reflector_White");
+      const orange = model.getObjectByName("Ext_Headlight#Reflector_Orange")
+        || model.getObjectByName("Int#Reflector_White");
+      const ip = model.getObjectByName("Int#IP_Screen");
+      const makeDash = (mesh, color) => {
+        if (!mesh?.isMesh) return null;
+        const mat = upgradeMaterial(mesh.material.clone());
+        mat.emissive = new THREE.Color(color);
+        mat.emissiveIntensity = 0;
+        mesh.material = mat;
+        rememberEmissive(mat);
+        return mat;
+      };
+      const wl = makeDash(white, 0x22c55e);
+      const wr = makeDash(orange !== white ? orange : white, 0x22c55e);
+      const wb = makeDash(ip || white, 0xff4444);
+      if (wl) dashLampMats.left.push(wl);
+      if (wr) dashLampMats.right.push(wr);
+      if (wb) dashLampMats.brake.push(wb);
+    }
+
+    const PART_ZH = [
+      [/INT_STEERING_WHEEL|Int_SW/i, "方向盘"],
+      [/CTRL_TurnSignal|Int_Controls/i, "转向灯拨杆"],
+      [/CTRL_LightSwitch|Button_Nubs/i, "灯光控制"],
+      [/CTRL_FootBrake|Int#Pedal/i, "脚刹踏板"],
+      [/CTRL_HandBrake|Rubber_Nubs/i, "手刹/EPB"],
+      [/Int#IP_Screen/i, "数字仪表"],
+      [/Int#Carpet_Legroom/i, "驾驶舱地毯"],
+    ];
+
+    function partLabelZh(name) {
+      for (const [re, zh] of PART_ZH) {
+        if (re.test(name)) return `${zh}`;
+      }
+      return null;
+    }
+
+    function registerParts(model) {
+      clickable.length = 0;
+      interiorMeshes.length = 0;
+      partNames.length = 0;
+      partScroll.innerHTML = "";
+      model.traverse((obj) => {
+        if (!obj.visible) return;
+        if (obj.isMesh) {
+          interiorMeshes.push(obj);
+          clickable.push(obj);
+        }
+        if (!obj.name) return;
+        partNames.push(obj.name);
+      });
+      partNames.sort((a, b) => a.localeCompare(b));
+      partCountEl.textContent = String(partNames.length);
+      partNames.forEach((name) => {
+        const row = document.createElement("div");
+        const zh = partLabelZh(name);
+        row.textContent = zh ? `${zh} (${name})` : name;
+        row.addEventListener("click", () => {
+          [...partScroll.children].forEach((c) => c.classList.remove("flash"));
+          row.classList.add("flash");
+          statusEl.textContent = zh ? `部件：${zh}` : `零件：${name}`;
+        });
+        partScroll.appendChild(row);
+      });
+    }
+
+    function visibleInteriorBox(model) {
+      const box = new THREE.Box3();
+      const tmp = new THREE.Box3();
+      model.traverse((obj) => {
+        if (obj.isMesh && obj.visible) {
+          tmp.setFromObject(obj);
+          box.union(tmp);
+        }
+      });
+      if (box.isEmpty()) box.setFromObject(model);
+      return box;
+    }
+
+    function placeDriverEyeCamera(model) {
+      const box = visibleInteriorBox(model);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const min = box.min.clone();
+      const max = box.max.clone();
+
+      const eye = new THREE.Vector3(
+        center.x - size.x * 0.14,
+        min.y + size.y * 0.72,
+        min.z + size.z * 0.22
+      );
+      const target = new THREE.Vector3(
+        center.x,
+        min.y + size.y * 0.58,
+        max.z - size.z * 0.08
+      );
+
+      const dash = model.getObjectByName("Int#IP_Screen");
+      if (dash) {
+        const dp = new THREE.Vector3();
+        dash.getWorldPosition(dp);
+        target.lerp(dp, 0.35);
+      }
+
+      camera.position.copy(eye);
+      camera.up.set(0, 1, 0);
+      camera.lookAt(target);
+      camera.fov = 48;
+      camera.near = Math.max(0.001, size.length() / 2000);
+      camera.far = Math.max(80, size.length() * 12);
+      camera.updateProjectionMatrix();
+      controls.target.copy(target);
+      controls.minDistance = size.length() * 0.05;
+      controls.maxDistance = size.length() * 3;
+      controls.update();
+    }
+
+    function normalizeInteriorScale(model) {
+      const box = visibleInteriorBox(model);
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z);
+      if (!Number.isFinite(maxDim) || maxDim < 1e-6) return;
+      const target = 2.2;
+      if (maxDim < 0.8 || maxDim > 6) {
+        model.scale.multiplyScalar(target / maxDim);
+        model.updateMatrixWorld(true);
+      }
+    }
+
+    function frameInterior(model) {
+      const box = visibleInteriorBox(model);
+      const center = box.getCenter(new THREE.Vector3());
+      model.position.sub(center);
+      model.updateMatrixWorld(true);
+    }
+
+    function resetMaterialGlow(list, on) {
+      list.forEach((mat) => {
+        mat.emissiveIntensity = on ? (mat._glowHi ?? 2.2) : (emissiveBase.get(mat) ?? 0);
+      });
+    }
+
+    function stopBlink() {
+      if (blinkTimer) {
+        clearInterval(blinkTimer);
+        blinkTimer = null;
+      }
+      blinkOn = false;
+      tt.left.classList.remove("blink", "on");
+      tt.right.classList.remove("blink", "on");
+      resetMaterialGlow(dashLampMats.left, false);
+      resetMaterialGlow(dashLampMats.right, false);
+    }
+
+    function startBlink(side) {
+      stopBlink();
+      const mats = side === "left" ? dashLampMats.left : dashLampMats.right;
+      const ttEl = side === "left" ? tt.left : tt.right;
+      const hi = 2.2;
+      const lo = 0.04;
+      mats.forEach((m) => { m._glowHi = hi; });
+      ttEl.classList.add("on", "blink");
+      blinkOn = true;
+      resetMaterialGlow(mats, true);
+      blinkTimer = setInterval(() => {
+        blinkOn = !blinkOn;
+        mats.forEach((mat) => { mat.emissiveIntensity = blinkOn ? hi : lo; });
+      }, 400);
+    }
+
+    function applyStalkPose() {
+      if (!turnSignal) return;
+      turnSignal.rotation.z = stalkBaseRotZ;
+      if (vehicle.stalk === "left") turnSignal.rotation.z = stalkBaseRotZ + STALK_DOWN_Z;
+      if (vehicle.stalk === "right") turnSignal.rotation.z = stalkBaseRotZ + STALK_UP_Z;
+    }
+
+    function applyFootBrakePose() {
+      if (!footBrake) return;
+      footBrake.rotation.x = footBrakeBaseRotX + (vehicle.footBrake ? FOOT_BRAKE_X : 0);
+    }
+
+    function applyHandBrakePose() {
+      if (!handBrake) return;
+      handBrake.rotation.x = handBrakeBaseRotX + (vehicle.handBrake ? HAND_BRAKE_X : 0);
+    }
+
+    function applyExteriorLights() {
+      const on = (arr, v, i = 1.8) => arr.forEach((m) => setMatGlow(m, m.emissive, v ? i : 0));
+      on(extLampMats.drl, vehicle.lights !== "off");
+      on(extLampMats.low, vehicle.lights === "low" || vehicle.lights === "high");
+      on(extLampMats.high, vehicle.lights === "high", 2.4);
+      on(extLampMats.stop, vehicle.footBrake, 2.6);
+    }
+
+    function applyDashTelltales() {
+      tt.low.classList.toggle("on", vehicle.lights === "low" || vehicle.lights === "high");
+      tt.high.classList.toggle("on", vehicle.lights === "high");
+      tt.brake.classList.toggle("on", vehicle.footBrake || vehicle.handBrake);
+      tt.park.classList.toggle("on", vehicle.handBrake || vehicle.lights === "park" || vehicle.lights === "low" || vehicle.lights === "high");
+      resetMaterialGlow(dashLampMats.brake, vehicle.footBrake);
+      if (vehicle.footBrake) dashLampMats.brake.forEach((m) => setMatGlow(m, new THREE.Color(0xff4444), 1.6));
+    }
+
+    function refreshVehicle() {
+      applyStalkPose();
+      applyFootBrakePose();
+      applyHandBrakePose();
+      applyExteriorLights();
+      applyDashTelltales();
+      if (vehicle.stalk === "left") startBlink("left");
+      else if (vehicle.stalk === "right") startBlink("right");
+      else stopBlink();
+    }
+
+    function setStalk(mode) {
+      const prev = vehicle.stalk;
+      if (mode === "left") vehicle.stalk = vehicle.stalk === "left" ? "off" : "left";
+      else if (mode === "right") vehicle.stalk = vehicle.stalk === "right" ? "off" : "right";
+      else vehicle.stalk = "off";
+      if (prev !== vehicle.stalk) playRelayClick();
+      refreshVehicle();
+      const msg = { off: "转向灯：关", left: "左转向灯（拨杆下压）", right: "右转向灯（拨杆上拨）" };
+      statusEl.textContent = msg[vehicle.stalk];
+    }
+
+    function cycleStalkFromLever() {
+      if (vehicle.stalk === "off") setStalk("left");
+      else if (vehicle.stalk === "left") {
+        vehicle.stalk = "right";
+        playRelayClick();
+        refreshVehicle();
+        statusEl.textContent = "右转向灯（拨杆上拨）";
+      } else setStalk("off");
+    }
+
+    function cycleLights() {
+      const idx = LIGHT_MODES.indexOf(vehicle.lights);
+      vehicle.lights = LIGHT_MODES[(idx + 1) % LIGHT_MODES.length];
+      playRelayClick();
+      refreshVehicle();
+      statusEl.textContent = LIGHT_LABEL[vehicle.lights];
+    }
+
+    function setFootBrake(down) {
+      if (vehicle.footBrake === down) return;
+      vehicle.footBrake = down;
+      refreshVehicle();
+      statusEl.textContent = down ? "脚刹：踩下（制动灯亮）" : statusAfterBrakes();
+    }
+
+    function toggleHandBrake() {
+      vehicle.handBrake = !vehicle.handBrake;
+      playRelayClick();
+      refreshVehicle();
+      statusEl.textContent = vehicle.handBrake ? "手刹：已拉起" : statusAfterBrakes();
+    }
+
+    function statusAfterBrakes() {
+      if (vehicle.stalk !== "off") {
+        return { off: "", left: "左转向灯", right: "右转向灯" }[vehicle.stalk];
+      }
+      return LIGHT_LABEL[vehicle.lights];
+    }
+
+    function resetAll() {
+      vehicle.stalk = "off";
+      vehicle.lights = "off";
+      vehicle.footBrake = false;
+      vehicle.handBrake = false;
+      refreshVehicle();
+      statusEl.textContent = "已全部关闭";
+    }
+
+    function isUnder(obj, anchor) {
+      let cur = obj;
+      while (cur) {
+        if (cur === anchor) return true;
+        cur = cur.parent;
+      }
+      return false;
+    }
+
+    function matchAncestor(obj, re, anchor) {
+      if (anchor && isUnder(obj, anchor)) return true;
+      let cur = obj;
+      while (cur) {
+        if (cur.name && re.test(cur.name)) return true;
+        cur = cur.parent;
+      }
+      return false;
+    }
+
+    function onPartClick(obj) {
+      const name = obj.name || "(未命名)";
+      const zh = partLabelZh(name);
+      statusEl.textContent = zh ? `部件：${zh}` : `零件：${name}`;
+      [...partScroll.children].forEach((row) => {
+        row.classList.toggle("flash", row.textContent?.includes(name));
+      });
+      if (matchAncestor(obj, TURN_SIGNAL_RE, turnSignal)) {
+        cycleStalkFromLever();
+        return;
+      }
+      if (matchAncestor(obj, LIGHT_SWITCH_RE, lightSwitch)) {
+        cycleLights();
+        return;
+      }
+      if (matchAncestor(obj, HAND_BRAKE_RE, handBrake)) {
+        toggleHandBrake();
+        return;
+      }
+    }
+
+    function onBrakePointerDown(event) {
+      if (pointerDragged || !root) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickable, false);
+      for (const h of hits) {
+        if (matchAncestor(h.object, FOOT_BRAKE_RE, footBrake)) {
+          setFootBrake(true);
+          const up = () => {
+            setFootBrake(false);
+            window.removeEventListener("pointerup", up);
+          };
+          window.addEventListener("pointerup", up);
+          break;
+        }
+      }
+    }
+
+    function pick(intersect) {
+      if (!intersect.length) return;
+      let obj = intersect[0].object;
+      while (obj) {
+        if (obj.name) break;
+        obj = obj.parent;
+      }
+      onPartClick(obj || intersect[0].object);
+    }
+
+    function onPointerUp(event) {
+      if (pointerDragged) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickable, false);
+      pick(hits);
+    }
+
+    function fitLights(model) {
+      const box = visibleInteriorBox(model);
+      const s = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      key.target.position.copy(s);
+      scene.add(key.target);
+      key.position.copy(s).add(new THREE.Vector3(1.2, 2.2, 1.8));
+      fill.position.copy(s).add(new THREE.Vector3(-2, 1.5, -1));
+      dashLight.position.copy(s).add(new THREE.Vector3(0, size.y * 0.15, size.z * 0.25));
+    }
+
+    async function loadGlb(url) {
+      loadingEl.style.display = "grid";
+      if (root) {
+        scene.remove(root);
+        root.traverse((o) => {
+          if (o.geometry) o.geometry.dispose();
+          if (o.material) {
+            const mats = Array.isArray(o.material) ? o.material : [o.material];
+            mats.forEach((m) => m.dispose?.());
+          }
+        });
+        root = null;
+        emissiveBase.clear();
+        Object.values(dashLampMats).forEach((a) => { a.length = 0; });
+        Object.values(extLampMats).forEach((a) => { a.length = 0; });
+        resetAll();
+      }
+
+      const loader = new GLTFLoader();
+      const gltf = await new Promise((resolve, reject) => {
+        loader.load(
+          url,
+          resolve,
+          (xhr) => {
+            if (xhr.total > 0) {
+              const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
+              loadingEl.textContent = `正在加载模型… ${pct}%`;
+            } else {
+              loadingEl.textContent = `正在加载模型… ${Math.round(xhr.loaded / 1024 / 1024)} MB`;
+            }
+          },
+          reject
+        );
+      });
+
+      root = gltf.scene;
+      root.traverse((obj) => {
+        if (!obj.isMesh) return;
+        obj.castShadow = false;
+        obj.receiveShadow = false;
+        if (obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => {
+            if (!m) return;
+            if ((m.isMeshStandardMaterial || m.isMeshPhysicalMaterial) && !m.emissive) {
+              m.emissive = new THREE.Color(0x000000);
+            }
+            for (const key of ["map", "emissiveMap", "normalMap", "roughnessMap", "metalnessMap"]) {
+              if (m[key]) m[key].colorSpace = THREE.SRGBColorSpace;
+            }
+          });
+        }
+      });
+
+      harvestExteriorLamps(root);
+      isolateInterior(root);
+      keepOnlyFrontCockpit(root);
+      scene.add(root);
+      normalizeInteriorScale(root);
+      frameInterior(root);
+
+      registerParts(root);
+      turnSignal = findByName(root, TURN_SIGNAL_RE);
+      lightSwitch = findByName(root, LIGHT_SWITCH_RE);
+      footBrake = findByName(root, FOOT_BRAKE_RE);
+      handBrake = findByName(root, HAND_BRAKE_RE);
+      stalkBaseRotZ = turnSignal ? turnSignal.rotation.z : 0;
+      footBrakeBaseRotX = footBrake ? footBrake.rotation.x : 0;
+      handBrakeBaseRotX = handBrake ? handBrake.rotation.x : 0;
+      collectDashLamps(root);
+      refreshVehicle();
+
+      placeDriverEyeCamera(root);
+      fitLights(root);
+
+      loadingEl.style.display = "none";
+      const vCount = interiorMeshes.filter((m) => m.visible).length;
+      statusEl.textContent = `座舱已就绪（${vCount} 个部件）`;
+      window.getCockpitStats = () => {
+        const box = visibleInteriorBox(root);
+        return {
+          visibleMeshes: vCount,
+          camera: camera.position.toArray(),
+          boxSize: box.getSize(new THREE.Vector3()).toArray(),
+          boxCenter: box.getCenter(new THREE.Vector3()).toArray(),
+        };
+      };
+    }
+
+    renderer.domElement.addEventListener("pointerup", onPointerUp);
+    renderer.domElement.addEventListener("pointerdown", onBrakePointerDown);
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", resetAll);
+    document.getElementById("btn-view").addEventListener("click", () => {
+      if (root) {
+        placeDriverEyeCamera(root);
+        statusEl.textContent = "已重置为驾驶员视角";
+      }
+    });
+    document.getElementById("btn-turn-left").addEventListener("click", () => setStalk("left"));
+    document.getElementById("btn-turn-right").addEventListener("click", () => setStalk("right"));
+    document.getElementById("btn-lights").addEventListener("click", () => cycleLights());
+    document.getElementById("btn-handbrake").addEventListener("click", () => toggleHandBrake());
+    document.getElementById("btn-stalk-off").addEventListener("click", () => setStalk("off"));
+    document.getElementById("btn-parts").addEventListener("click", () => {
+      const open = partListEl.classList.toggle("open");
+      document.getElementById("btn-parts").textContent = open ? "隐藏英文零件表" : "显示英文零件表";
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.repeat) return;
+      if (e.code === "ArrowLeft") setStalk("left");
+      if (e.code === "ArrowRight") setStalk("right");
+      if (e.code === "KeyL") cycleLights();
+      if (e.code === "KeyP") toggleHandBrake();
+      if (e.code === "Space") {
+        e.preventDefault();
+        setFootBrake(true);
+        const up = (ev) => {
+          if (ev.code === "Space") setFootBrake(false);
+          window.removeEventListener("keyup", up);
+        };
+        window.addEventListener("keyup", up);
+      }
+    });
+
+    document.getElementById("file-glb").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      loadGlb(url).catch((err) => {
+        loadingEl.textContent = `加载失败：${err.message}`;
+      });
+    });
+
+    async function boot() {
+      if (location.protocol === "file:") {
+        showFatal(
+          "不能直接双击 HTML。<br>请双击 <strong>打开VW驾驶舱.bat</strong>，" +
+          "再打开 <strong>http://127.0.0.1:8878/vw-cockpit-three.html</strong>"
+        );
+        return;
+      }
+      let lastErr = null;
+      for (const url of MODEL_CANDIDATES) {
+        try {
+          loadingEl.textContent = `正在加载模型…\n${url}`;
+          await loadGlb(url);
+          return;
+        } catch (err) {
+          lastErr = err;
+          console.warn("load failed", url, err);
+        }
+      }
+      showFatal(
+        `模型未加载成功（${lastErr?.message || "未知错误"}）。<br>` +
+        "请确认已运行「打开VW驾驶舱.bat」，或点左下「更换模型」选择 glb 文件。"
+      );
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+    boot().catch((err) => showFatal(`启动失败：${err.message}`));
+  </script>
+</body>
+</html>
