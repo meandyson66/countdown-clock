@@ -1,10 +1,11 @@
-# 模型–照片差异表 v2
+# 模型–照片差异表 v2.1
 
-对照基准：`references/*.jpg` + `references/photos/`（2017 手动挡捷达实车）。  
+对照基准：P1-0a 主参考白名单（`docs/p1-0a/MAIN_REFERENCE.md`）。  
+**矩形出风口为唯一主参考**；`photos/cockpit-alt-circular-vents.png` **排除**。  
 当前运行时舱体：`CockpitScene` **程序化座舱**（仓库内无 GLB）；交互补件：`PROXY_*`。  
 工作副本预留：`public/models/c1/vw_cockpit_c1_work.glb`。原始 `vw_cockpit*.glb`：**只读，禁止覆盖**。
 
-完整对应清单见 `PHOTO_PART_MAP.md`。
+完整对应清单见 `PHOTO_PART_MAP.md`。Binding：`docs/p1-0a/BINDING_CONTRACT.md`。
 
 | 部件 | 照片结论 | 当前实现 | 状态 |
 |------|----------|----------|------|

@@ -1,0 +1,112 @@
+================================================================================
+P1-0a 完成报告 — 主参考照片与 BindingContract 冻结
+================================================================================
+时间：2026-11-29（Asia/Shanghai）
+分支：cursor/jetta-p1-0a-contract-1d2d
+范围：仅 jetta-c1-sim/ 文档与配置草案
+未提交 PR（按你的要求）
+
+================================================================================
+一、修改文件清单
+================================================================================
+新增：
+  jetta-c1-sim/docs/p1-0a/README.md
+  jetta-c1-sim/docs/p1-0a/MAIN_REFERENCE.md
+  jetta-c1-sim/docs/p1-0a/VEHICLE_STATE_SCHEMA.md
+  jetta-c1-sim/docs/p1-0a/BINDING_CONTRACT.md
+  jetta-c1-sim/docs/p1-0a/P1-1_VISUAL_ACCEPTANCE.md
+  jetta-c1-sim/config/drafts/control_map.p1-0a.draft.json
+  jetta-c1-sim/references/P1-0a_完成报告.txt
+  jetta-c1-sim/references/P1-0a_Completion_Report.txt   （英文名副本）
+
+更新：
+  jetta-c1-sim/DEVELOPMENT_CONSTRAINTS.md
+    — 增加目标契约与主参考指针；标明运行时尚未扩字段
+
+未改（确认）：
+  js/state/VehicleState.js
+  js/dynamics/DynamicsEngine.js
+  js/exam/ExamEngine.js
+  js/bind/ControlRig.js
+  js/scene/CockpitScene.js
+  config/control_map.json          （运行时仍用旧文件）
+  config/exam_rules.json
+  仓库其他项目（recommend-web / android 等）
+  任何 GLB（仓库内本无；亦未删除）
+
+================================================================================
+二、具体内容摘要
+================================================================================
+1) 主参考
+   - 唯一主参考：矩形出风口白名单 8 张（含 turn-signal-stalk）
+   - 排除：photos/cockpit-alt-circular-vents.png
+   - exterior 缺失不阻塞 P1
+
+2) VehicleState 目标字段
+   - 踏板/手刹/转向/挡位
+   - lights: off|auto|park|low
+   - fogFront / fogRear 独立布尔 + 门禁
+   - highBeam / flash（事件优先）
+   - turnSignal
+   - rUnlockPressed + 可见下压要求
+
+3) BindingContract
+   - 每个控件：logical id、meshCandidates、鼠标映射、syncFromState
+   - FP 下必须可操作的控件列表已列出
+   - GLB 替换只改 meshCandidates
+
+4) control_map 草案
+   - config/drafts/control_map.p1-0a.draft.json
+   - status: DRAFT_NOT_LOADED_BY_RUNTIME
+   - 含 glb.workCopy / resolveOrder / rUnlock / fog gate / steering hold
+
+5) P1-1 视觉验收清单
+   - 八类部件 + 灯光拨杆位置 + FP 可操作性勾选表
+
+6) 审核五项注意事项（已写入 VEHICLE_STATE_SCHEMA + BINDING + 清单）
+   - 方向盘持态
+   - 踏板可持续操作（P1 默认可回弹，持态预留 P2）
+   - 雾灯独立状态
+   - 倒挡可见下压动作
+   - 第一人称视角可操作性
+
+================================================================================
+三、检查结果
+================================================================================
+[x] 仅改 jetta-c1-sim/ 文档与草案
+[x] 未改 DynamicsEngine / ExamEngine / 业务 JS 逻辑
+[x] 未大规模重建驾驶舱
+[x] 未覆盖/删除 GLB
+[x] 未改仓库其他项目
+[x] 未创建/更新 PR
+[x] 运行时 control_map.json 未替换为草案（避免静默改行为）
+[x] node jetta-c1-sim/scripts/selftest.mjs — 应仍 PASS（未改逻辑）
+
+自检命令：
+  cd jetta-c1-sim && node scripts/selftest.mjs
+
+================================================================================
+四、本机打开路径（请复制到你自己的电脑桌面）
+================================================================================
+仓库内报告：
+  jetta-c1-sim/references/P1-0a_完成报告.txt
+  jetta-c1-sim/references/P1-0a_Completion_Report.txt
+
+契约目录：
+  jetta-c1-sim/docs/p1-0a/
+
+说明：按你的要求「交到自己电脑、不放云电脑」。请在本机仓库目录打开上述 txt，
+自行复制到 Windows 桌面。云端 /home/ubuntu/Desktop 不再写入。
+
+推送分支后下载：
+  https://github.com/meandyson66/countdown-clock/blob/cursor/jetta-p1-0a-contract-1d2d/jetta-c1-sim/references/P1-0a_Completion_Report.txt
+
+================================================================================
+五、下一步建议（等待你审核）
+================================================================================
+审核通过后进入 P1-1：按 P1-1_VISUAL_ACCEPTANCE.md 重建程序化舱体比例骨架
+（矩形出风口、中控层级、门板座椅、FP 眼位），仍不实现完整灯光状态机。
+
+若审核要求调整字段名或手势，请在本批次文档上修订后再动代码。
+
+— P1-0a 完成，待审 —

@@ -18,7 +18,7 @@
 | `handbrake.jpg` | 与 dashboard 同帧（手刹可见） | 机械手刹位置；缺独立特写 |
 | `pedals.jpg` | 脚窝三踏板 | 离合/刹/油形状与左右序 |
 | `photos/turn-signal-stalk.jpg` | 左拨杆特写 | 转向灯 + 远近光前后轴 |
-| `photos/cockpit-alt-circular-vents.png` | 圆形出风口舱 | **次级/存疑**：内饰与主参考不一致 |
+| `photos/cockpit-alt-circular-vents.png` | 圆形出风口舱 | **P1-0a 已排除**：禁止作主参考（见 `docs/p1-0a/MAIN_REFERENCE.md`） |
 | `exterior.jpg` | — | **本次未提供** |
 
 说明：你列出的 `exterior.jpg` 在上传集中不存在；已额外保留拨杆特写（对科三灯光操作关键）。
