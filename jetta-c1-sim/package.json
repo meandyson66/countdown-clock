@@ -1,0 +1,10 @@
+{
+  "name": "jetta-c1-sim",
+  "private": true,
+  "version": "1.0.0",
+  "description": "大众捷达 C1 科目三模拟",
+  "scripts": {
+    "start": "python3 -m http.server 8765 --bind 127.0.0.1 --directory public",
+    "test": "node scripts/selftest.mjs"
+  }
+}

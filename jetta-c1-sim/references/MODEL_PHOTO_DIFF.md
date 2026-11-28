@@ -1,7 +1,7 @@
 # 模型–照片差异表 v1
 
 对照基准：2017 手动挡捷达实车照片（`references/`，可后续入库）。  
-当前运行时舱体：`CockpitScene` 程序化座舱（无 GLB 时兜底）；GLB 工作副本路径预留 `public/models/c1/vw_cockpit_c1_work.glb`。
+当前运行时舱体：`CockpitScene` 程序化座舱（无 GLB 时兜底）；GLB 工作副本路径预留 `models/c1/ (under public/)vw_cockpit_c1_work.glb`。
 
 | 部件 | 照片 | 当前实现 | 状态 |
 |------|------|----------|------|
