@@ -1,0 +1,83 @@
+{
+  "version": "1.0",
+  "vehicle": "2017 VW Jetta manual C1 (reference photos)",
+  "notes": "Bindings target visible PROXY_* meshes + INT_STEERING_WHEEL. Original GLBs are read-only.",
+  "semantics": {
+    "clutch": "0=released, 1=fully pressed",
+    "brake": "0=released, 1=fully pressed",
+    "throttle": "0=released, 1=fully pressed",
+    "handbrake": "0=released, 1=latched",
+    "steering": "-1..1 left negative right positive",
+    "gear": "R|N|1|2|3|4|5",
+    "lights": "verified: off|park|low (AUTO/fog pull not implemented)",
+    "turnSignal": "off|left|right"
+  },
+  "controls": [
+    {
+      "id": "clutch",
+      "mesh": "PROXY_clutch",
+      "kind": "pedal",
+      "source": "reference_mesh",
+      "visible": true,
+      "pickable": true
+    },
+    {
+      "id": "brake",
+      "mesh": "PROXY_brake",
+      "kind": "pedal",
+      "source": "reference_mesh",
+      "visible": true,
+      "pickable": true
+    },
+    {
+      "id": "throttle",
+      "mesh": "PROXY_throttle",
+      "kind": "pedal",
+      "source": "reference_mesh",
+      "visible": true,
+      "pickable": true
+    },
+    {
+      "id": "handbrake",
+      "mesh": "PROXY_handbrake",
+      "kind": "handbrake",
+      "source": "reference_mesh",
+      "visible": true,
+      "pickable": true
+    },
+    {
+      "id": "gear",
+      "mesh": "PROXY_gear",
+      "kind": "gear",
+      "source": "reference_mesh",
+      "visible": true,
+      "pickable": true,
+      "rUnlock": false
+    },
+    {
+      "id": "steering",
+      "mesh": "INT_STEERING_WHEEL",
+      "kind": "steering",
+      "source": "cabin",
+      "visible": true,
+      "pickable": true
+    },
+    {
+      "id": "lights",
+      "mesh": "PROXY_lights",
+      "kind": "lights",
+      "source": "reference_mesh",
+      "visible": true,
+      "pickable": true,
+      "modes": ["off", "park", "low"]
+    },
+    {
+      "id": "turnSignal",
+      "mesh": "PROXY_turnSignal",
+      "kind": "turnSignal",
+      "source": "reference_mesh",
+      "visible": true,
+      "pickable": true
+    }
+  ]
+}

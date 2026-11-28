@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>大众捷达 C1 · 科目三模拟</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/cockpit.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./public/vendor/three/three.module.js",
+          "three/addons/": "./public/vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <div id="viewport" aria-label="驾驶舱视口"></div>
+      <div id="loading">初始化…</div>
+
+      <div class="hud" aria-live="polite">
+        <div class="hud-top">
+          <div class="brand">JETTA C1 <span>科目三 · 手动挡</span></div>
+          <div id="status">就绪</div>
+        </div>
+
+        <div class="toolbar">
+          <button type="button" id="btn-exam" title="开始可配置科三考试">开始考试</button>
+          <button type="button" id="btn-restart" title="调试：重启发动机">重启发动机</button>
+          <button type="button" id="btn-reset-view" title="复位第一人称视角">复位视角</button>
+        </div>
+
+        <pre id="selftest" class="selftest"></pre>
+
+        <div class="hud-bottom">
+          <div class="cluster-readout">
+            <div class="row"><span class="k">SPD</span><span class="v" id="hud-speed">0</span></div>
+            <div class="row"><span class="k">RPM</span><span class="v" id="hud-rpm">800</span></div>
+            <div class="row"><span class="k">GEAR</span><span class="v" id="hud-gear">N</span></div>
+            <div class="row">
+              <span class="k">ENG</span><span class="v" id="hud-engine" data-state="run">RUN</span>
+              <span id="hud-bite">半联动</span>
+            </div>
+            <div class="row"><span class="k">LGT</span><span class="v" id="hud-lights">off</span></div>
+            <div class="row"><span class="k">TURN</span><span class="v" id="hud-turn"></span></div>
+            <div class="row"><span class="k">HB</span><span class="v" id="hud-hb">(!)</span></div>
+            <div class="bars">
+              <div class="bar-row"><span>CLT</span><div class="bar-track"><span class="bar-fill" id="bar-clutch"></span></div></div>
+              <div class="bar-row"><span>BRK</span><div class="bar-track"><span class="bar-fill" id="bar-brake"></span></div></div>
+              <div class="bar-row"><span>THR</span><div class="bar-track"><span class="bar-fill" id="bar-throttle"></span></div></div>
+            </div>
+          </div>
+          <div id="exam-panel" class="exam-panel">考试未开始</div>
+        </div>
+
+        <div class="hint">
+          左键拖拽可见部件：踏板 / 手刹 / 换挡 / 灯光 / 拨杆 / 方向盘 · 右键环视 · Shift+R 重启 · Shift+E 考试
+        </div>
+      </div>
+    </div>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
