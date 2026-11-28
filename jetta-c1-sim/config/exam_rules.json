@@ -1,0 +1,53 @@
+{
+  "version": "1.0",
+  "examName": "C1科目三·基础路线",
+  "notes": "可配置科三规则骨架；未核实项不写入硬逻辑。灯光仅 off/park/low。",
+  "passingScore": 80,
+  "maxFaults": 3,
+  "items": [
+    {
+      "id": "start",
+      "name": "起步",
+      "checkpoint": "start",
+      "require": { "gear": "1", "handbrakeReleased": true },
+      "deduct": 10,
+      "hint": "挂1挡、松手刹、半联动起步"
+    },
+    {
+      "id": "change_lane",
+      "name": "变更车道",
+      "checkpoint": "change_lane",
+      "require": { "turnSignalBefore": true },
+      "deduct": 10,
+      "hint": "变道前先打转向灯"
+    },
+    {
+      "id": "turn",
+      "name": "转弯",
+      "checkpoint": "turn",
+      "require": { "turnSignalBefore": true, "maxSpeed": 30 },
+      "deduct": 10,
+      "hint": "转弯打灯，车速不超过30"
+    },
+    {
+      "id": "pull_over",
+      "name": "靠边停车",
+      "checkpoint": "pull_over",
+      "require": { "turnSignal": "right", "brake": true },
+      "deduct": 10,
+      "hint": "右转向灯 + 制动靠边"
+    },
+    {
+      "id": "finish",
+      "name": "终点停车",
+      "checkpoint": "finish",
+      "require": { "gear": "N", "handbrakeLatched": true },
+      "deduct": 10,
+      "hint": "空挡 + 拉手刹"
+    }
+  ],
+  "globalFaults": [
+    { "id": "stall", "name": "熄火", "deduct": 10, "event": "sim:stalled" },
+    { "id": "no_belt_sim", "name": "未系安全带(占位)", "deduct": 0, "enabled": false }
+  ]
+}
