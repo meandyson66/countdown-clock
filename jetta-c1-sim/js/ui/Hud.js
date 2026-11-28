@@ -16,7 +16,7 @@ export class Hud {
   showFatal(msg) {
     this.els.loadingEl.style.display = "grid";
     this.els.loadingEl.classList.add("err");
-    this.els.loadingEl.innerHTML = msg;
+    this.els.loadingEl.textContent = String(msg ?? "");
   }
 
   setStatus(text) {

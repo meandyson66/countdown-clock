@@ -95,9 +95,15 @@ export class VehicleState {
     }
     if (patch.lights !== undefined) {
       const L = String(patch.lights);
-      this.lights = L === "auto" ? "park" : L;
+      // AUTO / fog-pull not verified — reject, do not alias
+      if (!VERIFIED_LIGHTS.includes(L)) throw new Error(`Invalid lights: ${L}`);
+      this.lights = L;
     }
-    if (patch.turnSignal !== undefined) this.turnSignal = String(patch.turnSignal);
+    if (patch.turnSignal !== undefined) {
+      const t = String(patch.turnSignal);
+      if (!["off", "left", "right"].includes(t)) throw new Error(`Invalid turnSignal: ${t}`);
+      this.turnSignal = t;
+    }
 
     const after = this.snapshot();
     this._bus.emit("control:changed", { before, after, patch });
@@ -147,9 +153,21 @@ export class VehicleState {
     results.push({ name: "reject_invalid_gear", pass: invalidGear && this.gear !== "D" });
     this.set({ gear: "1" });
     results.push({ name: "accept_gear_1", pass: this.gear === "1" });
+    let invalidLights = false;
+    try {
+      this.set({ lights: "auto" });
+    } catch {
+      invalidLights = true;
+    }
+    results.push({
+      name: "reject_unverified_auto_lights",
+      pass: invalidLights && this.lights !== "auto",
+    });
+    this.set({ lights: "low" });
+    results.push({ name: "accept_verified_low", pass: this.lights === "low" });
     this.applySim({ rpm: 1200, speed: 10, running: true });
     results.push({ name: "applySim_writes_outputs", pass: this.engine.rpm === 1200 && this.engine.speed === 10 });
-    this.set({ clutch: 0, brake: 0, throttle: 0, handbrake: 1, steering: 0, gear: "N" });
+    this.set({ clutch: 0, brake: 0, throttle: 0, handbrake: 1, steering: 0, gear: "N", lights: "off", turnSignal: "off" });
     return { pass: results.every((r) => r.pass), results, snapshot: this.snapshot() };
   }
 }

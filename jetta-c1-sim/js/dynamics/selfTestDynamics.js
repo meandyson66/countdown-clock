@@ -68,8 +68,8 @@ export function selfTestDynamics(vehicle, bus) {
     pass: vehicle.engine.speed < 2,
   });
 
-  // Restore idle for sim
-  vehicle.set({ clutch: 0, brake: 0, throttle: 0, handbrake: 0, gear: "N" });
+  // Restore parked idle for live sim (handbrake latched)
+  vehicle.set({ clutch: 0, brake: 0, throttle: 0, handbrake: 1, gear: "N", steering: 0 });
   dyn.restart();
 
   return { pass: results.every((r) => r.pass), results };

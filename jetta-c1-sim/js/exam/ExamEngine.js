@@ -39,6 +39,8 @@ export class ExamEngine {
     this.faults = [];
     this.itemIndex = 0;
     this._turnArmed = false;
+    // Sync so a pre-existing stalk position does not fake an edge
+    this._lastTurn = this.vehicle.turnSignal || "off";
     const cps = this.getCheckpoints?.() || [];
     cps.forEach((c) => {
       c.passed = false;
@@ -63,10 +65,9 @@ export class ExamEngine {
   _onControl() {
     if (!this.active) return;
     const t = this.vehicle.turnSignal;
+    // Fresh edge off→left/right (or side change) arms "打灯" for the current item only
     if (t !== "off" && t !== this._lastTurn) this._turnArmed = true;
-    if (t === "off") {
-      /* keep armed until checkpoint */
-    }
+    // Cancelling does not clear arm until checkpoint consumes it
     this._lastTurn = t;
   }
 
@@ -96,7 +97,9 @@ export class ExamEngine {
     if (!ok) {
       this._fault(item.id, item.name, item.deduct || 10);
     }
+    // Next item needs a new signal edge (continuous lamp from prior segment does not carry)
     this._turnArmed = false;
+    this._lastTurn = this.vehicle.turnSignal || "off";
     this.itemIndex += 1;
     if (this.itemIndex >= items.length) {
       this.active = false;

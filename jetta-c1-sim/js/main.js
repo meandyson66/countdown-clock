@@ -75,6 +75,18 @@ async function boot() {
 
   const dynamics = new DynamicsEngine({ vehicle, bus });
   const dynTest = selfTestDynamics(vehicle, bus);
+  // Ensure parked boot after self-tests (selfTestDynamics restores HB=1; reinforce)
+  vehicle.set({
+    clutch: 0,
+    brake: 0,
+    throttle: 0,
+    handbrake: 1,
+    gear: "N",
+    steering: 0,
+    lights: "off",
+    turnSignal: "off",
+  });
+  dynamics.restart();
   hud.showSelfTest(busTest, {
     pass: stateTest.pass && dynTest.pass,
     results: [...stateTest.results, ...dynTest.results],
@@ -83,6 +95,7 @@ async function boot() {
   let examRules = { examName: "C1", items: [], passingScore: 80, globalFaults: [] };
   try {
     const res = await fetch("./config/exam_rules.json");
+    if (!res.ok) throw new Error(`exam_rules HTTP ${res.status}`);
     examRules = await res.json();
   } catch (e) {
     console.warn("exam_rules.json load failed", e);
@@ -102,8 +115,8 @@ async function boot() {
     hud.setStatus("考试进行中 — 沿考场检查点完成科目");
   });
   qs("btn-restart")?.addEventListener("click", () => {
+    vehicle.set({ clutch: 0, brake: 0, throttle: 0, gear: "N", handbrake: 1, steering: 0 });
     dynamics.restart();
-    vehicle.set({ clutch: 0, brake: 0, throttle: 0, gear: "N" });
   });
   qs("btn-reset-view")?.addEventListener("click", () => scene.resetView());
 
