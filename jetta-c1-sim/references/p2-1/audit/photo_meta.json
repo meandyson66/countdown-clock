@@ -1,0 +1,58 @@
+[
+  {
+    "file": "cockpit.jpg",
+    "w": 980,
+    "h": 735,
+    "bytes": 107987,
+    "md5": "27baab910499375770ab3f0b0169d407"
+  },
+  {
+    "file": "steering-wheel.jpg",
+    "w": 1280,
+    "h": 853,
+    "bytes": 96923,
+    "md5": "079b377874e8c59e7b7d498f535104f6"
+  },
+  {
+    "file": "dashboard.jpg",
+    "w": 1501,
+    "h": 1000,
+    "bytes": 121383,
+    "md5": "7839a9aa81af12810011bb15578da012"
+  },
+  {
+    "file": "handbrake.jpg",
+    "w": 1501,
+    "h": 1000,
+    "bytes": 121383,
+    "md5": "7839a9aa81af12810011bb15578da012"
+  },
+  {
+    "file": "light-switch.jpg",
+    "w": 500,
+    "h": 375,
+    "bytes": 19614,
+    "md5": "ac3568848d0a38dec6ad1bf5991104ce"
+  },
+  {
+    "file": "gear-shift.jpg",
+    "w": 870,
+    "h": 621,
+    "bytes": 41091,
+    "md5": "589fa562f4ebd1a9e56b75c4999a6390"
+  },
+  {
+    "file": "pedals.jpg",
+    "w": 1024,
+    "h": 683,
+    "bytes": 70579,
+    "md5": "db5fcbc291e18a46e7ac31cc6de967e4"
+  },
+  {
+    "file": "turn-signal-stalk.jpg",
+    "w": 938,
+    "h": 704,
+    "bytes": 81724,
+    "md5": "ce73efaf854301f9311e8b2a7fcb6c05"
+  }
+]
