@@ -27,11 +27,22 @@
 
       <div class="hud" aria-live="polite">
         <div class="hud-top">
-          <div class="brand">JETTA C1 <span>科目三 · 手动挡</span></div>
+          <div class="brand">
+            JETTA C1 <span>科目三 · 手动挡</span>
+            <span id="cabin-mode-label" class="mode-pill">—</span>
+          </div>
           <div id="status">就绪</div>
         </div>
 
         <div class="toolbar">
+          <button type="button" id="btn-mode-2d" title="2D 照片舱（默认）">2D舱</button>
+          <button type="button" id="btn-mode-3d" title="归档 3D 程序化舱">3D归档</button>
+          <button type="button" id="btn-debug" title="显示/隐藏调试层">显示调试</button>
+          <button type="button" id="btn-wheel-test" title="方向盘视觉旋转测试">方向盘测试</button>
+          <button type="button" id="btn-look-front">正视</button>
+          <button type="button" id="btn-look-left">左视*</button>
+          <button type="button" id="btn-look-right">右视*</button>
+          <button type="button" id="btn-look-down">下视*</button>
           <button type="button" id="btn-exam" title="开始可配置科三考试">开始考试</button>
           <button type="button" id="btn-restart" title="调试：重启发动机">重启发动机</button>
           <button type="button" id="btn-reset-view" title="复位第一人称视角">复位视角</button>
@@ -60,8 +71,11 @@
           <div id="exam-panel" class="exam-panel">考试未开始</div>
         </div>
 
-        <div class="hint">
+        <div class="hint hint-3d">
           左键拖拽可见部件：踏板 / 手刹 / 换挡 / 灯光 / 拨杆 / 方向盘 · 右键环视 · Shift+R 重启 · Shift+E 考试
+        </div>
+        <div class="hint hint-2d">
+          P2-2 视觉原型 · 临时底图未冻结 · *左/右/下视为素材待补充 · 调试开关可看热区预留 · 无侧栏假控件冒充操作
         </div>
       </div>
     </div>

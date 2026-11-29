@@ -286,3 +286,147 @@ body {
     display: none;
   }
 }
+
+/* ——— P2-2 photo2d ——— */
+.mode-pill {
+  display: inline-block;
+  margin-left: 0.65rem;
+  padding: 0.12rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.68rem;
+  color: var(--accent);
+  letter-spacing: 0;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.hint-2d {
+  display: none;
+}
+
+body.cabin-photo2d .hint-3d {
+  display: none;
+}
+
+body.cabin-photo2d .hint-2d {
+  display: block;
+}
+
+/* Formal photo drive view: hide large debug panels */
+body.cabin-photo2d:not(.debug-on) .selftest,
+body.cabin-photo2d:not(.debug-on) .cluster-readout,
+body.cabin-photo2d:not(.debug-on) .exam-panel {
+  display: none;
+}
+
+body.cabin-photo2d .toolbar {
+  flex-wrap: wrap;
+  max-width: min(720px, 92vw);
+  justify-content: flex-end;
+}
+
+#viewport {
+  display: grid;
+  place-items: center;
+  background: #070b10;
+}
+
+.photo-cabin {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.photo-temp-banner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  padding: 0.35rem 0.75rem;
+  background: rgba(120, 60, 0, 0.82);
+  color: #ffe6c2;
+  font-size: 0.72rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.photo-stage {
+  position: relative;
+  max-width: 100%;
+  max-height: 100%;
+  /* width/height set in JS to preserve aspect; never stretch */
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.photo-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.photo-road {
+  z-index: 0;
+}
+
+.photo-cabin-base {
+  z-index: 1;
+  object-fit: fill; /* stage already aspect-matched to image */
+}
+
+.photo-cluster {
+  z-index: 2;
+}
+
+.photo-wheel-wrap {
+  z-index: 3;
+  overflow: visible;
+}
+
+.photo-wheel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  will-change: transform;
+}
+
+.photo-controls {
+  z-index: 4;
+}
+
+.photo-hotspots {
+  z-index: 5;
+  pointer-events: none;
+}
+
+.photo-hotspot {
+  position: absolute;
+  border: 1px dashed rgba(94, 176, 232, 0.85);
+  background: rgba(94, 176, 232, 0.08);
+  box-sizing: border-box;
+}
+
+body:not(.cabin-photo2d) #btn-wheel-test,
+body:not(.cabin-photo2d) #btn-look-front,
+body:not(.cabin-photo2d) #btn-look-left,
+body:not(.cabin-photo2d) #btn-look-right,
+body:not(.cabin-photo2d) #btn-look-down,
+body:not(.cabin-photo2d) #btn-debug {
+  display: none;
+}
+
+body.cabin-photo2d #btn-exam {
+  opacity: 0.55;
+}

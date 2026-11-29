@@ -1,0 +1,6 @@
+TEMPORARY DEVELOPMENT ASSETS — NOT FROZEN
+Source photo: references/steering-wheel.jpg (F1 approved temporary base)
+Derived: cabin_base.png (wheel inpainted + windshield alpha), wheel.png (elliptical cutout), windshield_mask.png
+Risks: mph outer ring, °F display, market/config unconfirmed, inpaint artifacts, imperfect wheel matte
+Do not treat as final China C1 production art.
+Do not delete references/ originals or p1-1a / p2-0 / p2-1 history.

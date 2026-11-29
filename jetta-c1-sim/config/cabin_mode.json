@@ -1,0 +1,15 @@
+{
+  "defaultMode": "photo2d",
+  "modes": ["photo2d", "legacy3d"],
+  "notes": "P2-2 visual prototype. photo2d uses temporary steering-wheel.jpg assets (NOT frozen). legacy3d preserves procedural Three.js cabin.",
+  "tempBase": {
+    "source": "references/steering-wheel.jpg",
+    "frozen": false,
+    "risks": ["mph", "fahrenheit", "market_unconfirmed"]
+  },
+  "archive3d": {
+    "branchAtP21": "cursor/jetta-p2-1-photo-assets-1d2d",
+    "p11aCommit": "1d60c83",
+    "note": "Do not delete js/scene, js/bind, public/vendor/three, references/p1-1a-shots"
+  }
+}

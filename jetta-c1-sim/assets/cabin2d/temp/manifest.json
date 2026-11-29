@@ -1,0 +1,108 @@
+{
+  "source": "references/steering-wheel.jpg",
+  "status": "TEMPORARY_DEV_BASE — NOT FROZEN",
+  "risks": [
+    "mph_outer_ring",
+    "fahrenheit_display",
+    "market_unconfirmed",
+    "inpaint_artifacts_under_wheel",
+    "elliptical_wheel_cutout_not_perfect"
+  ],
+  "image_size": {
+    "w": 1280,
+    "h": 853
+  },
+  "anchors": {
+    "wheel_center": {
+      "x": 601,
+      "y": 494
+    },
+    "tach_center": {
+      "x": 486,
+      "y": 290
+    },
+    "speed_center": {
+      "x": 697,
+      "y": 290
+    }
+  },
+  "wheel": {
+    "full_size": {
+      "w": 1280,
+      "h": 853
+    },
+    "crop_box": {
+      "x0": 297,
+      "y0": 239,
+      "x1": 905,
+      "y1": 749
+    },
+    "pivot_in_full": {
+      "x": 601,
+      "y": 494
+    },
+    "pivot_in_crop": {
+      "x": 304,
+      "y": 255
+    }
+  },
+  "look_presets": {
+    "look_front": {
+      "status": "available",
+      "note": "default framing of temp base"
+    },
+    "look_left": {
+      "status": "素材待补充",
+      "note": "no dedicated left photo; not claiming crop as real view"
+    },
+    "look_right": {
+      "status": "素材待补充",
+      "note": "no dedicated right photo"
+    },
+    "look_down": {
+      "status": "素材待补充",
+      "note": "pedals not in FP base"
+    }
+  },
+  "hotspots_norm": {
+    "lights": {
+      "x0": 0.02,
+      "y0": 0.48,
+      "x1": 0.18,
+      "y1": 0.72
+    },
+    "turnSignal": {
+      "x0": 0.18,
+      "y0": 0.38,
+      "x1": 0.32,
+      "y1": 0.55
+    },
+    "steering": {
+      "x0": 0.28,
+      "y0": 0.35,
+      "x1": 0.66,
+      "y1": 0.88
+    },
+    "cluster": {
+      "x0": 0.3,
+      "y0": 0.22,
+      "x1": 0.62,
+      "y1": 0.48
+    },
+    "clutch": {
+      "status": "素材待补充"
+    },
+    "brake": {
+      "status": "素材待补充"
+    },
+    "throttle": {
+      "status": "素材待补充"
+    },
+    "handbrake": {
+      "status": "素材待补充"
+    },
+    "gear": {
+      "status": "素材待补充"
+    }
+  }
+}
