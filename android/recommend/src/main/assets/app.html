@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>六合彩开奖</title>
-  <link rel="stylesheet" href="app.css">
-  <script src="engine.js" defer></script>
+  <link rel="stylesheet" href="app.css?v=2.2.0">
+  <script src="engine.js?v=2.2.0" defer></script>
 </head>
 <body>
   <main>
@@ -17,10 +17,19 @@
     </nav>
     <section aria-labelledby="draw-title">
       <h2 id="draw-title">香港六合彩</h2>
+      <div class="history-controls" id="history-controls">
+        <label for="draw-year">开奖记录</label>
+        <select id="draw-year"><option value="">最近 10 期</option></select>
+        <button type="button" id="refresh">刷新开奖</button>
+      </div>
+      <details class="wave-legend">
+        <summary>红蓝绿波号码对照表</summary>
+        <div id="wave-table"></div>
+      </details>
       <p id="status" role="status">正在读取香港赛马会开奖数据…</p>
       <div id="results"></div>
       <div class="actions">
-        <button type="button" id="refresh">刷新开奖</button>
+        <a id="history-link" href="#history-controls" hidden>返回年份选择</a>
         <a id="source" href="https://bet.hkjc.com/ch/marksix/results">香港赛马会开奖结果</a>
         <span id="macau-source" hidden>数据来源：原有开奖接口（非澳门政府官方数据）</span>
       </div>

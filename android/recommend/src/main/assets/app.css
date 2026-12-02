@@ -47,6 +47,25 @@ article strong, time { font-size: 1.1rem; }
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
-.extra { background: #9b341d; color: white; }
+.wave-red { background: #a32636; color: #fff; }
+.wave-blue { background: #144b89; color: #fff; }
+.wave-green { background: #166342; color: #fff; }
+.extra { outline: 3px solid currentColor; outline-offset: -5px; }
 .special { display: inline-flex; align-items: center; gap: .3rem; font-weight: 750; }
 .actions { margin-top: .9rem; align-items: center; }
+
+.history-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .7rem; }
+.history-controls label, summary { font-weight: 750; }
+select {
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 2px solid #123b62;
+  border-radius: .55rem;
+  min-height: 2.75rem;
+  padding: .4rem;
+}
+.wave-legend { margin-top: .75rem; border: 1px solid #b9c8d7; border-radius: .55rem; }
+summary { padding: .55rem; cursor: pointer; }
+.wave-row { padding: .55rem; border-top: 1px solid #b9c8d7; }
+.wave-row .ball { font-size: 1.25rem; }
