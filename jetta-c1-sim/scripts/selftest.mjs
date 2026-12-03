@@ -2,16 +2,16 @@
 /**
  * Phase 2/3 headless self-test (no browser / no WebGL).
  */
-import { ControlBus } from "../js/state/ControlBus.js";
-import { VehicleState } from "../js/state/VehicleState.js";
-import { selfTestDynamics } from "../js/dynamics/selfTestDynamics.js";
-import { ExamEngine } from "../js/exam/ExamEngine.js";
+import { ControlBus } from "../public/js/state/ControlBus.js";
+import { VehicleState } from "../public/js/state/VehicleState.js";
+import { selfTestDynamics } from "../public/js/dynamics/selfTestDynamics.js";
+import { ExamEngine } from "../public/js/exam/ExamEngine.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const rules = JSON.parse(readFileSync(join(root, "config/exam_rules.json"), "utf8"));
+const rules = JSON.parse(readFileSync(join(root, "public/config/exam_rules.json"), "utf8"));
 
 const bus = new ControlBus();
 const vehicle = new VehicleState(bus);

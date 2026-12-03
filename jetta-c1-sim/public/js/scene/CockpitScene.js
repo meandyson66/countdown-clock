@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-export const MODEL_URL = "../public/models/c1/vw_cockpit_c1_work.glb";
+export const MODEL_URL = "../models/c1/vw_cockpit_c1_work.glb";
 
 export class CockpitScene {
   constructor(host) {
